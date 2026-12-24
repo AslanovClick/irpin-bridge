@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
 import { Inter_Tight, Mulish } from "next/font/google";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
@@ -6,8 +6,6 @@ import { Footer } from "@/components/layout/Footer";
 import { FooterGate } from "@/components/layout/FooterGate";
 import { CookieConsent } from "@/components/layout/CookieConsent";
 import { Analytics } from "@/components/layout/Analytics";
-import { SITE_URL } from "@/data/site";
-import "./globals.css";
 
 const interTight = Inter_Tight({
   variable: "--font-inter-tight",
@@ -23,27 +21,8 @@ const mulish = Mulish({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: "IRPIN BRIDGE — креативна студія, мерч і кастомізація одягу",
-    template: "%s — IRPIN BRIDGE",
-  },
-  description:
-    "Креативна студія та соціальне підприємство з Ірпеня: власне виробництво одягу, корпоративний мерч, арт-колаборації з митцями, DTF-друк і машинна вишивка.",
-  openGraph: {
-    type: "website",
-    locale: "uk_UA",
-    siteName: "IRPIN BRIDGE",
-  },
-  twitter: { card: "summary_large_image" },
-};
-
-export const viewport: Viewport = {
-  themeColor: "#111111",
-};
-
-export default function RootLayout({ children }: LayoutProps<"/">) {
+/** Каркас сторінок сайту: шрифти, <html>/<body>, шапка, підвал. Спільний для layout і global-not-found */
+export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <html lang="uk" className={`${interTight.variable} ${mulish.variable}`}>
       <body>
