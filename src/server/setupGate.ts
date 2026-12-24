@@ -26,9 +26,11 @@ export function isSetupRequestAllowed(input: {
   if (!SETUP_PATHS.includes(pathname)) return { allow: true, setCookie: false };
   // Без токена в оточенні створити першого користувача через веб неможливо
   if (!token) return { allow: false, setCookie: false };
+  // Спершу cookie: якщо він уже вірний, повторний Set-Cookie не потрібен — у відповіді server action
+  // він змушує Next перезавантажити сторінку, і форма Payload скидає введені значення
+  if (cookie && same(cookie, token)) return { allow: true, setCookie: false };
   const fromQuery = searchParams.get("setup");
   if (fromQuery && same(fromQuery, token)) return { allow: true, setCookie: true };
-  if (cookie && same(cookie, token)) return { allow: true, setCookie: false };
   return { allow: false, setCookie: false };
 }
 

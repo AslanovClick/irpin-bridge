@@ -21,6 +21,10 @@ test.each([
   ["/api/users/first-register/", q(), undefined, T, { allow: false, setCookie: false }],
   ["/admin/Create-First-User", q(), undefined, T, { allow: false, setCookie: false }],
   ["/admin/create-first-user/", q(`setup=${T}`), undefined, T, { allow: true, setCookie: true }],
+  // Cookie вже вірний — не ставимо повторно: Set-Cookie у відповіді server action змушує Next
+  // перезавантажити сторінку, і форма створення першого адміна скидає введені значення
+  ["/admin/create-first-user", q(`setup=${T}`), T, T, { allow: true, setCookie: false }],
+  ["/admin/create-first-user", q(`setup=${T}`), "stale", T, { allow: true, setCookie: true }],
 ] as const)("%s %s cookie=%s", (pathname, searchParams, cookie, token, expected) => {
   expect(isSetupRequestAllowed({ pathname, searchParams, cookie, token })).toEqual(expected);
 });
