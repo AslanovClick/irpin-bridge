@@ -13,7 +13,7 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "generate:types": "npm run payload generate:types",
     "generate:importmap": "npm run payload generate:importmap",
-    "migrate": "npm run payload migrate"
+    "migrate": "payload migrate"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.97.0",

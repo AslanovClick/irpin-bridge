@@ -20,7 +20,9 @@ export function isSetupRequestAllowed(input: {
   cookie: string | undefined;
   token: string | undefined;
 }): { allow: boolean; setCookie: boolean } {
-  const { pathname, searchParams, cookie, token } = input;
+  const { searchParams, cookie, token } = input;
+  // Payload зіставляє маршрути без урахування регістру й кінцевого слеша — нормалізуємо так само
+  const pathname = input.pathname.toLowerCase().replace(/\/+$/, "");
   if (!SETUP_PATHS.includes(pathname)) return { allow: true, setCookie: false };
   // Без токена в оточенні створити першого користувача через веб неможливо
   if (!token) return { allow: false, setCookie: false };
@@ -28,4 +30,26 @@ export function isSetupRequestAllowed(input: {
   if (fromQuery && same(fromQuery, token)) return { allow: true, setCookie: true };
   if (cookie && same(cookie, token)) return { allow: true, setCookie: false };
   return { allow: false, setCookie: false };
+}
+
+/**
+ * Другий рубіж усередині Payload (hook beforeOperation колекції users): незалежно від того,
+ * яким маршрутом прийшов запит, анонімне створення користувача в порожній базі можливе
+ * лише з cookie setup-токена. Коли користувачі вже є, анонімне створення забороняє access.create.
+ */
+export function firstUserCreateAllowed(input: {
+  authenticated: boolean;
+  existingUsers: number;
+  cookieHeader: string | null;
+  token: string | undefined;
+}): boolean {
+  const { authenticated, existingUsers, cookieHeader, token } = input;
+  if (authenticated || existingUsers > 0) return true;
+  if (!token) return false;
+  const value = cookieHeader
+    ?.split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${SETUP_COOKIE}=`))
+    ?.slice(SETUP_COOKIE.length + 1);
+  return Boolean(value) && same(decodeURIComponent(value!), token);
 }

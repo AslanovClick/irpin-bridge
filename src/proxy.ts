@@ -23,6 +23,7 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
+// Широкий matcher: Payload приймає /api/users/First-Register тощо, точне порівняння робить setupGate
 export const config = {
-  matcher: ["/admin/create-first-user", "/api/users/first-register"],
+  matcher: ["/admin/:path*", "/api/:path*"],
 };

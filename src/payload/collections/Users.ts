@@ -1,4 +1,5 @@
-import type { CollectionConfig } from "payload";
+import { Forbidden, type CollectionConfig } from "payload";
+import { firstUserCreateAllowed } from "../../server/setupGate";
 import { firstUserRoles, hasRole, isAdmin, isAdminFieldLevel, type Role } from "../access";
 
 type Viewer = { id: number | string; roles?: Role[] | null } | null | undefined;
@@ -6,7 +7,9 @@ type Viewer = { id: number | string; roles?: Role[] | null } | null | undefined;
 export const Users: CollectionConfig = {
   slug: "users",
   labels: { singular: "Користувач", plural: "Користувачі" },
-  auth: true,
+  auth: {
+    cookies: { secure: process.env.NODE_ENV === "production", sameSite: "Lax" },
+  },
   admin: {
     useAsTitle: "email",
     defaultColumns: ["email", "name", "roles"],
@@ -28,6 +31,20 @@ export const Users: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
+    beforeOperation: [
+      async ({ args, operation, req }) => {
+        if (operation !== "create" || req.user) return args;
+        const { totalDocs } = await req.payload.count({ collection: "users", req });
+        const allowed = firstUserCreateAllowed({
+          authenticated: false,
+          existingUsers: totalDocs,
+          cookieHeader: req.headers?.get("cookie") ?? null,
+          token: process.env.ADMIN_SETUP_TOKEN,
+        });
+        if (!allowed) throw new Forbidden(req.t);
+        return args;
+      },
+    ],
     beforeChange: [
       async ({ data, operation, req }) => {
         if (operation === "create") {

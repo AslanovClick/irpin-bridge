@@ -24,6 +24,12 @@ export const CHECKS = [
   { path: "/sitemap.xml", status: 200, text: "<urlset" },
   { path: "/robots.txt", status: 200, text: "Sitemap" },
   { path: "/no-such-page", status: 404, text: 'id="nf-title"' },
+  // Адмінка й захист створення першого адміністратора (без токена — 404, регістр шляху не важливий)
+  { path: "/admin/login", status: 200, text: "<html" },
+  { path: "/api/users/me", status: 200, text: '"user"' },
+  { path: "/admin/create-first-user", status: 404, text: "" },
+  { method: "POST", path: "/api/users/first-register", status: 404, text: "" },
+  { method: "POST", path: "/api/users/First-Register", status: 404, text: "" },
 ];
 
 async function run(base) {
@@ -32,13 +38,17 @@ async function run(base) {
     let status = 0;
     let ok = false;
     try {
-      const res = await fetch(base + c.path, { redirect: "manual" });
+      const res = await fetch(base + c.path, {
+        method: c.method ?? "GET",
+        redirect: "manual",
+        ...(c.method === "POST" ? { headers: { "content-type": "application/json" }, body: JSON.stringify({ email: "smoke@irpin.test", password: "smoke-check-0" }) } : {}),
+      });
       status = res.status;
       ok = status === c.status && (await res.text()).includes(c.text);
     } catch (e) {
       status = `error: ${e.message}`;
     }
-    console.log(`${ok ? "OK  " : "FAIL"} ${c.path} (${status}, очікується ${c.status} і «${c.text}»)`);
+    console.log(`${ok ? "OK  " : "FAIL"} ${c.method ?? "GET"} ${c.path} (${status}, очікується ${c.status} і «${c.text}»)`);
     if (!ok) failed.push(c.path);
   }
   if (failed.length) {
