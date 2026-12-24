@@ -44,3 +44,6 @@ next-env.d.ts
 # робочі файли для AI-агентів
 AGENTS.md
 CLAUDE.md
+
+# завантаження Payload (локально; у Dokploy — постійний том)
+/media

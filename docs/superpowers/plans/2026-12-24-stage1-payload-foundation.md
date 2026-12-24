@@ -334,4 +334,7 @@ git commit -m "Деплой у Dokploy: уточнення інструкції"
 
 ## Отклонения
 
-(Заполняется исполнителем: решение по `cacheComponents`, статус бэкапов, всё, что пошло не по плану.)
+- **`cacheComponents`** оставлен включённым: продакшен-сборка проходит, админка в продакшене работает без ошибок. В `next dev` Next показывает предупреждения про `new Date()` и `generateMetadata` в `/admin` — это проверки dev-режима, на работу не влияют.
+- **`package.json` → `"type": "module"`**, как в шаблоне Payload: без этого CLI Payload на Node 24 падает при загрузке конфига.
+- **404 для неизвестных адресов** — `src/app/global-not-found.tsx` + `experimental.globalNotFound`; каркас страницы вынесен в `src/components/layout/SiteShell.tsx`.
+- `@types/node` поднят до ^22 (требование Vitest 5).

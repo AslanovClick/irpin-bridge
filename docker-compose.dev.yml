@@ -1,0 +1,14 @@
+# Локальний Postgres для розробки: docker compose -f docker-compose.dev.yml up -d
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: irpin
+      POSTGRES_USER: irpin
+      POSTGRES_PASSWORD: irpin
+    ports:
+      - "5432:5432"
+    volumes:
+      - irpin-pg:/var/lib/postgresql/data
+volumes:
+  irpin-pg:
